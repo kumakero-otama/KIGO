@@ -1,0 +1,24 @@
+[
+    {
+        "id": "226332772d10012e",
+        "type": "function",
+        "z": "5535471b0da28e30",
+        "g": "4ba6fc12430850e1",
+        "name": "function 3",
+        "func": "// Node-RED Function node\n\nif (typeof msg.payload === \"string\") {\n    const s = msg.payload.trim();\n    if (s.startsWith(\"{\") && s.endsWith(\"}\")) {\n        try { msg.payload = JSON.parse(s); } catch (e) { /* 無視 */ }\n    }\n}\n\nif (msg && msg.payload && typeof msg.payload === \"object\") {\n    const evRaw = msg.payload.event;\n    const ev = (evRaw == null) ? \"\" : String(evRaw).toLowerCase();\n\n    if (ev) {\n        // 1) setsumei\n        const setsumeiTable = flow.get(\"setsumei\") || [];\n        const setsumeiDict = {};\n        for (const item of setsumeiTable) {\n            if (!item) continue;\n            const key = item[\"KIGOクラス名\"];\n            if (!key) continue;\n            const desc = item[\"説明\"];\n            if (desc != null) setsumeiDict[String(key).toLowerCase()] = desc;\n        }\n        if (Object.prototype.hasOwnProperty.call(setsumeiDict, ev)) {\n            msg.payload.setsumei = setsumeiDict[ev];\n        }\n\n        // 2) haiku / sakusha\n        const haikuTable = flow.get(\"haiku\") || [];\n        const candidates = [];\n        for (const item of haikuTable) {\n            if (!item) continue;\n            const key = item[\"KIGOクラス名\"];\n            const author = item[\"sakusha\"]; // ← CSVヘッダーに合わせた\n            const poem = item[\"haiku\"];   // ← CSVヘッダーに合わせた\n            if (!key) continue;\n            if (String(key).toLowerCase() !== ev) continue;\n            if (!author || !poem) continue; // 空文字は除外\n            candidates.push({ author, poem });\n        }\n        if (candidates.length > 0) {\n            const pick = candidates[Math.floor(Math.random() * candidates.length)];\n            msg.payload.sakusha = pick.author;\n            msg.payload.haiku = pick.poem;\n        }\n    }\n}\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 560,
+        "y": 200,
+        "wires": [
+            [
+                "ea7d21475e0198c4",
+                "420e4ee5682febb7"
+            ]
+        ]
+    }
+]
